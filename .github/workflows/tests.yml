@@ -18,23 +18,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.13"
           enable-cache: true
       - uses: extractions/setup-just@v4
       - run: uv sync --frozen
       - run: just lint
+      - run: uv build
 
   test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.13"
           enable-cache: true
           python-version: ${{ matrix.python-version }}
       - uses: extractions/setup-just@v4
@@ -56,4 +59,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke-test the image
-        run: docker run --rm makeqr:ci -q link https://example.com
+        run: |
+          docker run --rm makeqr:ci --version
+          docker run --rm -i --entrypoint sh makeqr:ci -eu <<'SH'
+          makeqr -q -o /tmp/qr.png link https://example.com
+          python -c 'from PIL import Image; Image.open("/tmp/qr.png", formats=["PNG"]).load()'
+          SH
