@@ -13,8 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.13"
           enable-cache: true
       - name: Check the tag matches the packaged version
         run: |

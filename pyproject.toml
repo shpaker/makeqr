@@ -1,7 +1,7 @@
 [project]
 name = "makeqr"
-version = "5.0.0"
-description = "Generate QR codes for links, WiFi networks, geo points, e-mail, SMS and more"
+version = "5.0.1"
+description = "Generate QR codes for links, WiFi, contacts, calendar events and OTP keys from the CLI or Python"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -20,13 +20,14 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Multimedia :: Graphics",
   "Topic :: Utilities",
   "Typing :: Typed",
 ]
 dependencies = [
-  "click>=8.1",
-  "pydantic[email]>=2.13.4",
+  "click>=8.5.1",
+  "pydantic[email]>=2.14.4",
   "qrcode[pil]>=8.2",
 ]
 
@@ -40,7 +41,7 @@ Issues = "https://github.com/shpaker/makeqr/issues"
 makeqr = "makeqr.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.12.5,<0.13"]
+requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -49,10 +50,10 @@ module-root = ""
 
 [dependency-groups]
 dev = [
-  "pytest>=8.0",
-  "pytest-cov>=6.0",
-  "ruff>=0.14",
-  "ty>=0.0.73",
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.17.6",
+  "ty>=1.2.0",
 ]
 
 [tool.pytest.ini_options]

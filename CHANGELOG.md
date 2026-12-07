@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.1] - 2026-12-07
+
+### Fixed
+
+- The Docker image now builds and runs with the same Python 3.15 interpreter.
+  This fixes `ModuleNotFoundError` when starting `makeqr` in the image.
+- The CLI reports a usage error for a non-positive `--box-size` or a negative
+  `--border`. A border of zero is valid.
+
+### Changed
+
+- Updated Python dependencies and build tools. CI now tests Python 3.11–3.15
+  and checks that the Docker image can generate a readable PNG.
+- Dependabot now checks for version updates quarterly.
+
 ## [5.0.0] - 2026-08-27
 
 ### Fixed
@@ -78,5 +93,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 See the [releases page](https://github.com/shpaker/makeqr/releases).
 
+[5.0.1]: https://github.com/shpaker/makeqr/releases/tag/5.0.1
 [5.0.0]: https://github.com/shpaker/makeqr/releases/tag/5.0.0
 [4.4.1]: https://github.com/shpaker/makeqr/releases/tag/4.4.1

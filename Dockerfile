@@ -1,4 +1,8 @@
-FROM ghcr.io/astral-sh/uv:0.13-python3.13-trixie-slim AS builder
+FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+FROM python:3.15-slim-trixie AS python-base
+
+FROM python-base AS builder
+COPY --from=uv /uv /usr/local/bin/uv
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -18,7 +22,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
 
-FROM python:3.15-slim-trixie AS runtime
+FROM python-base AS runtime
 
 RUN useradd --create-home --uid 1000 makeqr
 COPY --from=builder --chown=makeqr:makeqr /app/.venv /app/.venv

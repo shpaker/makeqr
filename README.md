@@ -1,8 +1,8 @@
 # MakeQR
 
-[![PyPI](https://img.shields.io/pypi/v/makeqr.svg)](https://pypi.python.org/pypi/makeqr)
-[![Downloads](https://img.shields.io/pypi/dm/makeqr.svg)](https://pypi.python.org/pypi/makeqr)
-[![Python](https://img.shields.io/pypi/pyversions/makeqr.svg)](https://pypi.python.org/pypi/makeqr)
+[![PyPI](https://img.shields.io/pypi/v/makeqr.svg)](https://pypi.org/project/makeqr/)
+[![Downloads](https://img.shields.io/pypi/dm/makeqr.svg)](https://pypi.org/project/makeqr/)
+[![Python](https://img.shields.io/pypi/pyversions/makeqr.svg)](https://pypi.org/project/makeqr/)
 [![Test](https://github.com/shpaker/makeqr/actions/workflows/tests.yml/badge.svg)](https://github.com/shpaker/makeqr/actions/workflows/tests.yml)
 [![License](https://img.shields.io/pypi/l/makeqr.svg)](https://github.com/shpaker/makeqr/blob/main/LICENSE)
 
@@ -12,8 +12,11 @@ command line or from Python.
 
 ## Installation
 
+MakeQR requires Python 3.11 or newer. The test suite covers Python 3.11–3.15.
+To install the CLI and Python library in a virtual environment, run
+
 ```bash
-pip install makeqr -U
+python -m pip install --upgrade makeqr
 ```
 
 Or, with [uv](https://docs.astral.sh/uv/):
@@ -22,10 +25,16 @@ Or, with [uv](https://docs.astral.sh/uv/):
 uv tool install makeqr
 ```
 
-To run it without installing anything:
+To try the CLI in a temporary environment, run
 
 ```bash
 uvx makeqr --help
+```
+
+To save your first QR code as a PNG, run
+
+```bash
+makeqr --quiet --output link.png link https://example.com
 ```
 
 ## Commands
@@ -42,10 +51,10 @@ uvx makeqr --help
 | `vcard`  | A vCard 3.0 contact    | `makeqr vcard -f John -t +79876543210 Doe`            |
 | `mecard` | A MeCard contact       | `makeqr mecard -f John -t +79876543210 Doe`           |
 | `event`  | A calendar event       | `makeqr event -s Standup -st 2026-09-01T12:00`        |
-| `otp`    | A TOTP/HOTP key        | `makeqr otp -l alice@example.com -s BASE32SECRET`     |
+| `otp`    | A TOTP/HOTP key        | `makeqr otp -l alice@example.com -s JBSWY3DPEHPK3PXP` |
 
 The scheme may be omitted from a link — `makeqr link example.com` encodes
-`https://example.com`.
+`https://example.com/`.
 
 Run `makeqr <command> --help` for the options of a single command.
 
@@ -59,16 +68,17 @@ makeqr -o code.png -e high wifi --security wpa --password s3cret HomeWiFi
 
 | Option                    | Default  | Description                                            |
 |---------------------------|----------|--------------------------------------------------------|
-| `-o`, `--output`          | —        | Write the image here; the extension picks the format   |
+| `-o`, `--output`          | —        | Save an image in the format given by the extension     |
 | `-e`, `--error-correction`| `medium` | `low`, `medium`, `quartile` or `high`                    |
-| `-s`, `--box-size`        | `8`      | Pixel size of a single QR module                       |
-| `-b`, `--border`          | `1`      | Width of the quiet zone, in modules                    |
+| `-s`, `--box-size`        | `8`      | Pixels per QR module (integer, at least 1)             |
+| `-b`, `--border`          | `1`      | Quiet zone in modules (integer, zero or greater)       |
 | `-v`, `--verbose`         | off      | Print the model and the encoded payload                |
 | `-q`, `--quiet`           | off      | Do not print the QR code to the terminal               |
 | `-V`, `--version`         | —        | Show the version and exit                              |
 
-Without `--output` the code is only printed to the terminal. Passwords are
-masked in verbose output.
+The CLI prints the QR code unless you pass `--quiet`. If the output filename
+has an unknown or missing extension, the CLI appends `.png`. Verbose output
+masks WiFi passwords and OTP secrets in the model and payload text.
 
 ## Usage example
 
@@ -122,14 +132,19 @@ Encoded: WIFI:S:HomeWiFi;P:***;T:WPA;;
 
 ## Docker
 
+The Python 3.15 image is available for Linux on AMD64 and ARM64 from
+[GHCR](https://github.com/shpaker/makeqr/pkgs/container/makeqr) and
+[Docker Hub](https://hub.docker.com/r/shpaker/makeqr).
+
 ```bash
-docker run --rm ghcr.io/shpaker/makeqr:latest link https://t.me/shpaker
+docker run --rm ghcr.io/shpaker/makeqr:5.0.1 --version
 ```
 
-To keep the generated file, mount a directory and write into it:
+To save `code.png` in your current directory, run
 
 ```bash
-docker run --rm -v "$PWD:/out" ghcr.io/shpaker/makeqr:latest -o /out/code.png link https://example.com
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/out" \
+  ghcr.io/shpaker/makeqr:5.0.1 -q -o /out/code.png link https://example.com
 ```
 
 ## As a Python module
@@ -158,13 +173,15 @@ Every model exposes the payload it encodes:
 
 ## Development
 
-Requires [uv](https://docs.astral.sh/uv/) and [just](https://github.com/casey/just).
+Install [uv](https://docs.astral.sh/uv/) and [just](https://github.com/casey/just).
+This release uses uv 0.13.13 in CI.
 
 ```bash
-uv sync          # create the environment
+uv sync --locked # install the versions recorded in uv.lock
 just lint        # ruff, formatting and ty
 just test        # pytest with coverage
 just fix         # auto-fix and format
+uv build         # build the wheel and source distribution in dist/
 ```
 
 Optionally, install the git hooks with [prek](https://github.com/j178/prek):
