@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 FROM python:3.15-slim-trixie AS python-base
 
 FROM python-base AS builder
